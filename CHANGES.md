@@ -15,6 +15,9 @@
   nested `open struct` (@KushagraGupta02, #1554)
 - Fix the parent pages of `--source-id` on Windows, which added an extra level to
   the sidebar (@algabis, #1555)
+- Show the synopsis of modules, module types and classes that have an alert
+  attribute such as `[@@deprecated]`, instead of leaving it empty
+  (@KushagraGupta02, #1563, fixes #1101)
 
 # 3.3.0
 

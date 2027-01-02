@@ -437,9 +437,18 @@ let item_element : Comment.block_element -> Item.t list = function
   | `Heading h -> [ heading h ]
 
 (** The documentation of the expansion is used if there is no comment attached
-    to the declaration. *)
+    to the declaration, or if it only has tags, such as the ones coming from
+    alert attributes. *)
 let synopsis ~decl_doc ~expansion_doc =
-  let ([], Some docs | docs, _) = (decl_doc, expansion_doc) in
+  let only_tags =
+    List.for_all
+      (fun x ->
+        match x.Odoc_model.Location_.value with `Tag _ -> true | _ -> false)
+      decl_doc
+  in
+  let docs =
+    match expansion_doc with Some docs when only_tags -> docs | _ -> decl_doc
+  in
   match Comment.synopsis docs with Some p -> [ paragraph p ] | None -> []
 
 let standalone docs =

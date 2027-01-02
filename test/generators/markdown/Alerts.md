@@ -16,6 +16,8 @@ deprecated
 ```ocaml
 module Top1 : sig ... end
 ```
+Top-comment.
+
 ```ocaml
 val d : int
 ```
