@@ -326,7 +326,7 @@ let populate_global_defs env source_id loc_to_id uid_to_loc uid_to_id =
 
 (* Extract [Typedtree_traverse] occurrence information and turn them into proper
    source infos *)
-let process_occurrences env poses loc_to_id local_ident_to_loc =
+let process_occurrences env poses loc_to_id local_ident_to_loc uid_to_id =
   let open Odoc_model.Lang.Source_info in
   (* Ensure source infos are not repeated by putting them in a Set (a unit hashtbl) *)
   let occ_tbl = AnnotHashtbl.create 100 in
@@ -351,8 +351,19 @@ let process_occurrences env poses loc_to_id local_ident_to_loc =
   in
   List.iter
     (function
-      | Typedtree_traverse.Analysis.Value p, loc ->
-          process p Ident_env.Path.read_value
+      | Typedtree_traverse.Analysis.Value (p, uid), loc ->
+          let same_unit =
+            (* A value declared in this unit, possibly not exported, can be
+               resolved through its uid, without going through the
+               environment. *)
+            match uid with
+            | Some uid -> UidHashtbl.find_opt uid_to_id uid
+            | None -> None
+          in
+          (match same_unit with
+          | Some id ->
+              Some { documentation = None; implementation = Some (Resolved id) }
+          | None -> process p Ident_env.Path.read_value)
           |> Option.iter @@ fun l ->
              AnnotHashtbl.replace occ_tbl (Value l, pos_of_loc loc) ()
       | Module p, loc ->
@@ -406,6 +417,7 @@ let read_cmt_infos source_id shape_info impl digest root imports =
       in
       let source_infos =
         process_occurrences env traverse_infos loc_to_id local_ident_to_loc
+          uid_to_id
         |> add_definitions loc_to_id
       in
       let shape_info = Some (shape, Shape.Uid.Tbl.to_map uid_to_id) in

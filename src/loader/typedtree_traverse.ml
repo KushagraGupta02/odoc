@@ -3,7 +3,8 @@
 module Analysis = struct
   type annotation =
     | LocalDefinition of Ident.t
-    | Value of Path.t
+    | Value of Path.t * Shape.Uid.t option
+        (** The uid of the value's declaration, when it is known. *)
     | Module of Path.t
     | ModuleType of Path.t
     | Type of Path.t
@@ -15,10 +16,11 @@ module Analysis = struct
       match expr.exp_desc with
 #if defined OXCAML
       | Texp_ident { path = p; _ } ->
+          poses := (Value (p, None), exp_loc) :: !poses
 #else
-      | Texp_ident (p, _, _) ->
+      | Texp_ident (p, _, vd) ->
+          poses := (Value (p, Some vd.val_uid), exp_loc) :: !poses
 #endif
-          poses := (Value p, exp_loc) :: !poses
       | _ -> ()
 
   let pat env (type a) poses : a Typedtree.general_pattern -> unit = function

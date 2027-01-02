@@ -15,6 +15,9 @@
   nested `open struct` (@KushagraGupta02, #1554)
 - Fix the parent pages of `--source-id` on Windows, which added an extra level to
   the sidebar (@algabis, #1555)
+- Source rendering: link uses of values defined in the same unit, including
+  ones the interface does not export, to their definition (@KushagraGupta02,
+  #1564, fixes #1373)
 
 # 3.3.0
 
